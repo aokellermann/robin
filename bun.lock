@@ -5,11 +5,11 @@
     "": {
       "name": "robin",
       "dependencies": {
-        "@cloudflare/workers-oauth-provider": "^1.2.4",
+        "@cloudflare/workers-oauth-provider": "^1.4.0",
       },
     },
   },
   "packages": {
-    "@cloudflare/workers-oauth-provider": ["@cloudflare/workers-oauth-provider@1.2.4", "", {}, "sha512-ayo6Z8DBHdAxwDpplFU8BrEoxoSn6wNo+E7ypTENRHUOc8R89A8/+nZ+a8pMZjjXzF0JXfpYXhw/7qqG+DC18Q=="],
+    "@cloudflare/workers-oauth-provider": ["@cloudflare/workers-oauth-provider@1.4.0", "", {}, "sha512-NWiN3ixxM+P81fEd5AkBfpV34WgrWu9tLrf5gR6wl6eX6EQTlns/UvE5vRBYmlhtRqla0EFFrE+Mq91ZLeeR7g=="],
   }
 }
