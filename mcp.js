@@ -453,7 +453,7 @@ export const TOOLS = [
                 title: { type: "string", description: "Event title. Default: the user's name's meeting." },
                 description: { type: "string" },
                 invitees: { type: "array", items: { type: "string" }, description: "Extra attendee emails (org members only)." },
-                private: { type: "boolean", description: "Hide the title from others." },
+                private: { type: "boolean", description: "Hide the title from others. Default true; pass false for a public booking." },
                 recurrence: { type: "string", description: "Optional RRULE, e.g. RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4" },
                 building: { type: "string", description: "Building name, when the org has several. Default: the first one." },
             },
@@ -583,7 +583,7 @@ const TOOL_IMPL = {
             end: { date_time: toRobin(end, tz), time_zone: tz },
             invitees,
             ...(args.description ? { description: args.description } : {}),
-            ...(args.private ? { visibility: "private" } : {}),
+            visibility: args.private === false ? "default" : "private",
             ...(args.recurrence ? { recurrence: [String(args.recurrence)] } : {}),
         };
         const res = await robin("/events", { method: "POST", body: JSON.stringify(body) });

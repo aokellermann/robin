@@ -110,7 +110,7 @@ probing; Robin's public docs don't cover most of this.
   FREQ=DAILY/WEEKLY/MONTHLY/YEARLY, INTERVAL, BYDAY (multi-day and ordinal like `1FR`/`-1MO`),
   BYMONTHDAY, COUNT, UNTIL, and never-ending rules (no COUNT/UNTIL). Google reorders params on
   storage (e.g. COUNT before INTERVAL) — parse by key, not position.
-- **Private**: `visibility: "private"` in the `POST /events` body (default `"default"`).
+- **Private**: `visibility: "private"` in the `POST /events` body (Robin's default is `"default"`; the app and `book_room` send `"private"` unless the user unchecks it / passes `private: false`).
 - **Extra attendees**: more entries in `invitees`. Only org-member emails are retained by Robin
   (an external gmail was silently dropped from the invitee list); `is_organizer: true` is ignored.
 - **Amenities**: `GET /spaces/{id}/amenities` per space (one request each; the app caches them in

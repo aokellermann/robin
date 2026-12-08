@@ -24,7 +24,7 @@ if you belong to several).
   availability at a chosen time.
 - **Room info** — capacity, amenity filters and emoji badges, photos, and room notes
   (e.g. "videoconferencing is broken") surfaced in the grid and booking popover.
-- **Private bookings**, date navigation, minimum-capacity filter, light/dark theme.
+- **Private bookings** (the default), date navigation, minimum-capacity filter, light/dark theme.
 
 ## How it works
 

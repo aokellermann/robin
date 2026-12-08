@@ -943,7 +943,7 @@ function openBookPop(td, spaceId, slot) {
         <textarea id="p-desc" rows="2" placeholder="Description (optional)"></textarea>
         ${chipsHtml}
         ${recControlsHtml(null, "Does not repeat")}
-        <label class="chk"><input type="checkbox" id="p-priv">Private</label>
+        <label class="chk"><input type="checkbox" id="p-priv" checked>Private</label>
         <div class="row">
             <select id="p-dur">${durations.map((d) => `<option value="${d}"${d === defDur ? " selected" : ""}>${fmtDur(d)}</option>`).join("")}</select>
             <button id="p-cancel">Cancel</button>
