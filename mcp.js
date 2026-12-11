@@ -408,7 +408,8 @@ async function busyFlags(robin, spaces, start, end, tz) {
 async function freeRooms(robin, props, loc, start, end, min, prefs) {
     const tz = loc.tz;
     const { spaces } = await loadSpaces(robin, props, loc);
-    const candidates = spaces.filter((s) => s.cal && s.capacity >= min);
+    // Nap rooms are bookable in Robin but are never a meeting's room, so they are not offered here.
+    const candidates = spaces.filter((s) => s.cal && s.capacity >= min && !/\bnap\b/i.test(s.name));
     const [busy, { office, geo }] = await Promise.all([
         busyFlags(robin, candidates, start, end, tz),
         officeContext(robin, props, loc, prefs),
