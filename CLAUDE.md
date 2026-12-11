@@ -120,9 +120,10 @@ probing; Robin's public docs don't cover most of this.
   `GET` form is deprecated and 500s for everything). Body: `scope` (`space_ids`/`location_ids`),
   `view_options.bounds` `{from,to}` and **`view_options.prioritization_type`, required** although the
   docs call it optional (400 without it); `paging_info.per_page` defaults to 10. Works with a member's
-  token; a whole building for a day is one ~0.4 s request. Its default type filter drops specialty
-  types unless `filters.types` lists them, and an unknown type in that list gave a 500, so pass only
-  types Robin returned. Busy blocks carry events without title, creator or description, so it can
+  token; a whole building for a day is one ~0.4 s request. Its default type filter keeps untyped
+  rooms and `breakout`/`call`/`conference`/`meeting`/`office`/`study_room` only; a `filters.types`
+  list drops untyped rooms, and an unknown type in it gave a 500, so other types go in a second
+  request naming only types Robin returned. Busy blocks carry events without title, creator or description, so it can
   answer "is it free" (`find_free_rooms`, with per-space fetches as the fallback) but not the grid or
   "mine", which still fan out over `GET /spaces/{id}/events`.
 - **CORS**: `access-control-allow-origin: *` on api.robinpowered.com, so no proxy is needed.

@@ -362,22 +362,29 @@ function window_(args, tz) {
 }
 
 // Busy flag per space id for [start, end) in one POST /free-busy/spaces (the GET form is broken).
-// prioritization_type is required although the docs call it optional, and the default type filter
-// drops specialty types, so the candidates' own types are passed. Spaces missing from the answer,
+// prioritization_type is required although the docs call it optional. Untyped and default-type rooms go
+// in one request with no type filter, other types in a second naming them. Spaces missing from the answer,
 // or every space when the request fails, are checked one by one as before.
+// Free/busy's default type filter keeps untyped rooms and these types; a `types` list drops untyped rooms.
+const FREE_BUSY_DEFAULT_TYPES = new Set(["breakout", "call", "conference", "meeting", "office", "study_room"]);
+
 async function freeBusy(robin, spaces, start, end, tz) {
-    const types = [...new Set(spaces.map((s) => s.type).filter((t) => typeof t === "string" && t))];
-    const json = await robin("/free-busy/spaces", {
+    const special = spaces.filter((s) => s.type && !FREE_BUSY_DEFAULT_TYPES.has(s.type));
+    const groups = [
+        { spaces: spaces.filter((s) => !special.includes(s)), types: null },
+        { spaces: special, types: [...new Set(special.map((s) => s.type))] },
+    ].filter((g) => g.spaces.length);
+    const answers = await Promise.all(groups.map((g) => robin("/free-busy/spaces", {
         method: "POST",
         body: JSON.stringify({
-            scope: { space_ids: spaces.map((s) => s.id) },
-            filters: { include_unbookable: true, ...(types.length ? { types } : {}) },
+            scope: { space_ids: g.spaces.map((s) => s.id) },
+            filters: { include_unbookable: true, ...(g.types ? { types: g.types } : {}) },
             view_options: { bounds: { from: toRobin(start, tz), to: toRobin(end, tz) }, prioritization_type: "specific_time" },
-            paging_info: { page: 1, per_page: Math.max(spaces.length, 10) },
+            paging_info: { page: 1, per_page: Math.max(g.spaces.length, 10) },
         }),
-    });
+    })));
     const busy = new Map();
-    for (const row of Array.isArray(json.data) ? json.data : []) {
+    for (const json of answers) for (const row of Array.isArray(json.data) ? json.data : []) {
         const id = +row?.space?.id;
         if (!id) continue;
         const blocks = Array.isArray(row.busy) ? row.busy : [];
