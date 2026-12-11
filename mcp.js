@@ -361,12 +361,49 @@ function window_(args, tz) {
     return { start, end };
 }
 
+// Busy flag per space id for [start, end) in one POST /free-busy/spaces (the GET form is broken).
+// prioritization_type is required although the docs call it optional, and the default type filter
+// drops specialty types, so the candidates' own types are passed. Spaces missing from the answer,
+// or every space when the request fails, are checked one by one as before.
+async function freeBusy(robin, spaces, start, end, tz) {
+    const types = [...new Set(spaces.map((s) => s.type).filter((t) => typeof t === "string" && t))];
+    const json = await robin("/free-busy/spaces", {
+        method: "POST",
+        body: JSON.stringify({
+            scope: { space_ids: spaces.map((s) => s.id) },
+            filters: { include_unbookable: true, ...(types.length ? { types } : {}) },
+            view_options: { bounds: { from: toRobin(start, tz), to: toRobin(end, tz) }, prioritization_type: "specific_time" },
+            paging_info: { page: 1, per_page: Math.max(spaces.length, 10) },
+        }),
+    });
+    const busy = new Map();
+    for (const row of Array.isArray(json.data) ? json.data : []) {
+        const id = +row?.space?.id;
+        if (!id) continue;
+        const blocks = Array.isArray(row.busy) ? row.busy : [];
+        busy.set(id, blocks.some((b) => overlaps({ start: new Date(b.from), end: new Date(b.to) }, start, end)));
+    }
+    return busy;
+}
+
+async function busyFlags(robin, spaces, start, end, tz) {
+    let known = new Map();
+    if (spaces.length) {
+        try { known = await freeBusy(robin, spaces, start, end, tz); } catch (e) {
+            if (e instanceof RobinError && e.status === 401) throw e;
+        }
+    }
+    return Promise.all(spaces.map(async (s) => known.has(s.id)
+        ? known.get(s.id)
+        : (await eventsFor(robin, s, start, end, tz)).some((e) => overlaps(e, start, end))));
+}
+
 async function freeRooms(robin, props, loc, start, end, min, prefs) {
     const tz = loc.tz;
     const { spaces } = await loadSpaces(robin, props, loc);
     const candidates = spaces.filter((s) => s.cal && s.capacity >= min);
     const [busy, { office, geo }] = await Promise.all([
-        Promise.all(candidates.map(async (s) => (await eventsFor(robin, s, start, end, tz)).some((e) => overlaps(e, start, end)))),
+        busyFlags(robin, candidates, start, end, tz),
         officeContext(robin, props, loc, prefs),
     ]);
     return { office, rooms: rankByDistance(candidates.filter((_, i) => !busy[i]), office, geo) };

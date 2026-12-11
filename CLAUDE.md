@@ -116,8 +116,15 @@ probing; Robin's public docs don't cover most of this.
 - **Amenities**: `GET /spaces/{id}/amenities` per space (one request each; the app caches them in
   the spaces localStorage blob). Gotcha: `include=amenities` on the spaces *list* returns `[]`
   for every space even though the per-space endpoint has data — don't "simplify" to it.
-- **`GET /free-busy/spaces` is broken** (500 for every parameter format tried) — don't use it;
-  that's why the app fans out per-space event fetches instead.
+- **Free/busy is `POST /free-busy/spaces`** (documented at docs.robinpowered.com since 2025; the
+  `GET` form is deprecated and 500s for everything). Body: `scope` (`space_ids`/`location_ids`),
+  `view_options.bounds` `{from,to}` and **`view_options.prioritization_type`, required** although the
+  docs call it optional (400 without it); `paging_info.per_page` defaults to 10. Works with a member's
+  token; a whole building for a day is one ~0.4 s request. Its default type filter drops specialty
+  types unless `filters.types` lists them, and an unknown type in that list gave a 500, so pass only
+  types Robin returned. Busy blocks carry events without title, creator or description, so it can
+  answer "is it free" (`find_free_rooms`, with per-space fetches as the fallback) but not the grid or
+  "mine", which still fan out over `GET /spaces/{id}/events`.
 - **CORS**: `access-control-allow-origin: *` on api.robinpowered.com, so no proxy is needed.
 - **Levels (floors)**: `GET /locations/{locId}/levels`. Spaces carry `level_id`.
 - **Floorplans / map geometry** live on a separate service, `atlas.services.robinpowered.com`
